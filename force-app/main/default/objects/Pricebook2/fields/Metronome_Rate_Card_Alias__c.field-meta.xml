@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Metronome_Rate_Card_Alias__c</fullName>
+    <label>Metronome Rate Card (Alias)</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>Stores the Metronome rate card alias or ID for tracking which rate card was used to create this price book</description>
+    <externalId>false</externalId>
+    <inlineHelpText>This field stores the Metronome rate card alias if available, otherwise the rate card ID. Used to identify existing price books created from the same Metronome rate card.</inlineHelpText>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <unique>false</unique>
+</CustomField>

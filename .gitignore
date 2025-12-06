@@ -1,0 +1,46 @@
+# Salesforce
+.sfdx/
+.sf/
+.localdevserver/
+**/__pycache__/
+**/*.pyc
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Build artifacts
+dist/
+.sfdx/tools/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Salesforce DX
+.sfdx/
+.forceignore
+
+# Temporary files
+*.tmp
+*.temp
+

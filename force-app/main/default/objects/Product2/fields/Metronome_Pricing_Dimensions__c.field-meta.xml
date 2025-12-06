@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Metronome_Pricing_Dimensions__c</fullName>
+    <label>Metronome Pricing Dimensions</label>
+    <length>255</length>
+    <type>Text</type>
+    <description>Stores the pricing dimensions (billing frequency or pricing group values) for this Metronome product</description>
+    <inlineHelpText>This field contains the pricing dimensions that differentiate this product variant from others with the same product ID</inlineHelpText>
+</CustomField>

@@ -1,0 +1,338 @@
+<template>
+        <lightning-card title="Billing" icon-name="custom:custom63">
+            <div slot="actions">
+                <lightning-button
+                    variant="neutral"
+                    label="Refresh"
+                    onclick={handleRefresh}
+                    disabled={isLoading}>
+                </lightning-button>
+            </div>
+
+            <div class="slds-p-around_small">
+
+            <!-- No Customer ID Message -->
+            <template if:true={showNoCustomerIdMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+                    <span class="slds-assistive-text">Warning</span>
+                    <span class="slds-icon_container slds-icon-utility-warning slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>This Account does not have a Metronome Customer ID. Please ensure the Account has been provisioned in Metronome first.</h2>
+                </div>
+            </template>
+
+            <!-- No API Configuration Message -->
+            <template if:true={showNoApiConfigMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+                    <span class="slds-assistive-text">Warning</span>
+                    <span class="slds-icon_container slds-icon-utility-warning slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>No Metronome API configuration found. Please configure the API key in the Metronome settings first.</h2>
+                </div>
+            </template>
+
+            <!-- API Configuration Error Message -->
+            <template if:true={hasApiConfigError}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>Error loading Metronome configuration. Please check your API settings.</h2>
+                </div>
+            </template>
+
+            <!-- Error Message -->
+            <template if:true={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading invoices..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Commit Balance Section -->
+            <template if:true={hasBalances}>
+                <div class="slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Commit Balance</h3>
+                    <template for:each={balances} for:item="balance">
+                        <div key={balance.id} class="slds-box slds-m-bottom_small">
+                            <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                                <div>
+                                    <strong>{balance.name}</strong>
+                                    <template if:true={balance.product}>
+                                        <span class="slds-text-body_small slds-m-left_x-small slds-text-color_weak">
+                                            ({balance.product.name})
+                                        </span>
+                                    </template>
+                                </div>
+                                <div class="slds-text-align_right">
+                                    <span class="slds-text-body_small slds-text-color_weak">Type: {balance.type}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="slds-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={balance.percentageUsedValue}>
+                                <span class="slds-progress-bar__value" style={balance.progressBarStyle}>
+                                    <span class="slds-assistive-text">{balance.percentageUsed}% used</span>
+                                </span>
+                            </div>
+                            
+                            <!-- Date Range -->
+                            <template if:true={balance.startDate}>
+                                <div class="slds-m-bottom_x-small">
+                                    <span class="slds-text-body_small slds-text-color_weak">
+                                        Period: {balance.formattedStartDate} - {balance.formattedEndDate}
+                                    </span>
+                                </div>
+                            </template>
+                            
+                            <!-- Balance Details -->
+                            <div class="slds-grid slds-grid_align-spread slds-m-top_small">
+                                <div>
+                                    <div class="slds-text-body_small slds-text-color_weak">Total</div>
+                                    <div class="slds-text-heading_small"><strong>{balance.formattedTotalAmount}</strong></div>
+                                </div>
+                                <div>
+                                    <div class="slds-text-body_small slds-text-color_weak">Used</div>
+                                    <div class="slds-text-heading_small"><strong>{balance.formattedUsedAmount}</strong></div>
+                                </div>
+                                <div>
+                                    <div class="slds-text-body_small slds-text-color_weak">Remaining</div>
+                                    <div class="slds-text-heading_small"><strong>{balance.formattedRemainingAmount}</strong></div>
+                                </div>
+                                <div>
+                                    <div class="slds-text-body_small slds-text-color_weak">Usage</div>
+                                    <div class="slds-text-heading_small"><strong>{balance.percentageUsed}%</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Subscriptions Section -->
+            <template if:true={hasSubscriptions}>
+                <div class="slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Subscriptions</h3>
+                    <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+                        <template for:each={subscriptions} for:item="subscription">
+                            <div key={subscription.id} class="slds-col slds-p-around_small slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3">
+                                <div class="slds-box slds-box_small">
+                                    <div class="slds-text-heading_small slds-m-bottom_x-small">
+                                        <strong>{subscription.productName}</strong>
+                                    </div>
+                                    <div class="slds-text-body_regular">
+                                        <span class="slds-text-color_weak">Quantity: </span>
+                                        <strong>{subscription.quantity}</strong>
+                                    </div>
+                                    <template if:true={subscription.subscription_rate}>
+                                        <template if:true={subscription.subscription_rate.billing_frequency}>
+                                            <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                                Billing: {subscription.subscription_rate.billing_frequency}
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Data Views -->
+            <template if:true={hasData}>
+                <!-- Monthly Spend Section -->
+                <div class="slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Monthly Spend</h3>
+                <!-- Graph View -->
+                <div class="graph-container">
+                    <div class="chart-container">
+                        <div lwc:dom="manual" data-chart="monthly-totals"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoices Section -->
+                <div class="slds-m-bottom_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Invoices</h3>
+                <!-- Table View -->
+                <div class="table-container">
+                    <div class="slds-scrollable_x">
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Invoice ID">Invoice ID</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Start Date">Start Date</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="End Date">End Date</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Status">Status</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Type">Type</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Amount">Amount</div>
+                                    </th>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Line Items">Line Items</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={invoices} for:item="invoice">
+                                    <tr key={invoice.id} class="slds-hint-parent clickable-row" onclick={handleRowClick} data-invoice-id={invoice.id}>
+                                        <td data-label="Invoice ID">
+                                            <div class="slds-truncate" title={invoice.id}>
+                                                <span class="slds-text-body_small">{invoice.shortId}</span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Start Date">
+                                            <div class="slds-truncate" title={invoice.startDate}>
+                                                {invoice.startDate}
+                                            </div>
+                                        </td>
+                                        <td data-label="End Date">
+                                            <div class="slds-truncate" title={invoice.endDate}>
+                                                {invoice.endDate}
+                                            </div>
+                                        </td>
+                                        <td data-label="Status">
+                                            <div class="slds-truncate">
+                                                <span class={invoice.statusClass}>{invoice.status}</span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Type">
+                                            <div class="slds-truncate" title={invoice.type}>
+                                                {invoice.type}
+                                            </div>
+                                        </td>
+                                        <td data-label="Amount">
+                                            <div class="slds-truncate" title={invoice.formattedAmount}>
+                                                <strong>{invoice.formattedAmount}</strong>
+                                            </div>
+                                        </td>
+                                        <td data-label="Line Items">
+                                            <div class="slds-truncate">
+                                                <span class="slds-text-body_small">{invoice.lineItemsCount}</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- No Data Message -->
+            <template if:true={showNoDataMessage}>
+                <div class="slds-text-align_center slds-p-around_large">
+                    <lightning-icon icon-name="utility:info" size="large" class="slds-m-bottom_small"></lightning-icon>
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">No Data Available</h3>
+                    <p class="slds-text-body_regular slds-text-color_weak">
+                        Enter your Metronome Customer ID and API Key, then click "Load Invoices" to view your data.
+                    </p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Line Items Modal -->
+    <template if:true={showLineItemsModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-button-icon icon-name="utility:close" onclick={closeLineItemsModal} alternative-text="close" variant="bare-inverse" class="slds-modal__close"></lightning-button-icon>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Invoice Line Items</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <template if:true={selectedInvoice}>
+                        <div class="slds-m-bottom_medium">
+                            <p><strong>Invoice ID:</strong> {selectedInvoice.shortId}</p>
+                            <p><strong>Period:</strong> {selectedInvoice.startDate} - {selectedInvoice.endDate}</p>
+                            <p><strong>Total Amount:</strong> {selectedInvoice.formattedAmount}</p>
+                        </div>
+                        
+                        <template if:true={hasLineItems}>
+                            <div class="slds-scrollable_x">
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                    <thead>
+                                        <tr class="slds-line-height_reset">
+                                            <th class="slds-text-title_caps" scope="col">
+                                                <div class="slds-truncate" title="Name">Name</div>
+                                            </th>
+                                            <th class="slds-text-title_caps" scope="col">
+                                                <div class="slds-truncate" title="Quantity">Quantity</div>
+                                            </th>
+                                            <th class="slds-text-title_caps" scope="col">
+                                                <div class="slds-truncate" title="Unit Price">Unit Price</div>
+                                            </th>
+                                            <th class="slds-text-title_caps" scope="col">
+                                                <div class="slds-truncate" title="Total">Total</div>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={selectedInvoice.line_items} for:item="lineItem">
+                                            <tr key={lineItem.id}>
+                                                <td data-label="Name">
+                                                    <div class="slds-truncate" title={lineItem.name}>
+                                                        {lineItem.name}
+                                                    </div>
+                                                </td>
+                                                <td data-label="Quantity">
+                                                    <div class="slds-truncate">
+                                                        {lineItem.quantity}
+                                                    </div>
+                                                </td>
+                                                <td data-label="Unit Price">
+                                                    <div class="slds-truncate">
+                                                        {lineItem.formattedUnitPrice}
+                                                    </div>
+                                                </td>
+                                                <td data-label="Total">
+                                                    <div class="slds-truncate">
+                                                        <strong>{lineItem.formattedTotal}</strong>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        
+                        <template if:false={hasLineItems}>
+                            <div class="slds-text-align_center slds-p-around_medium">
+                                <p class="slds-text-body_regular slds-text-color_weak">No line items available for this invoice.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button variant="neutral" label="Close" onclick={closeLineItemsModal}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

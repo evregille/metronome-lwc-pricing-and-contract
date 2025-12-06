@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sfdc.com/2006/04/metadata">
+    <fullName>Is_Discount_Commit_Specific__c</fullName>
+    <defaultValue>false</defaultValue>
+    <externalId>false</externalId>
+    <label>Is Discount Commit Specific</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

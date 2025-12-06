@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sfdc.com/2006/04/metadata">
+    <fullName>Discount_Product_Ids__c</fullName>
+    <externalId>false</externalId>
+    <label>Discount Product Ids</label>
+    <length>32768</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

@@ -1,0 +1,368 @@
+<template>
+    <lightning-card title="Metronome Pricing" icon-name="custom:custom14">
+        <div slot="actions">
+            <lightning-button
+                variant="neutral"
+                label="API Configuration"
+                icon-name="utility:settings"
+                onclick={handleOpenApiConfig}
+                title="Configure Metronome API settings">
+            </lightning-button>
+        </div>
+        <div class="slds-m-around_medium">
+            <p>Manage your price book always up to date with Metronome rates (your system of records).</p>
+
+            <!-- Main Content - only show when API is configured -->
+            <template if:false={showApiConfigRequired}>
+                <!-- Rate Card Selection -->
+                <div class="slds-m-bottom_medium">
+                    <lightning-combobox
+                        name="rateCardSelect"
+                        label="Select Rate Card"
+                        placeholder="Choose a rate card..."
+                        options={rateCardOptions}
+                        value={selectedRateCardId}
+                        onchange={handleRateCardChange}
+                        disabled={isLoadingRateCards}>
+                    </lightning-combobox>
+                </div>
+
+            <!-- Existing Price Book Information -->
+            <template if:false={isLoadingRateCards}>
+                <template if:true={isLoadingExistingPriceBook}>
+                    <div class="slds-m-bottom_medium">
+                        <div class="slds-is-relative">
+                            <lightning-spinner alternative-text="Checking for existing price book..." size="small"></lightning-spinner>
+                            <p class="slds-text-align_center slds-m-top_small">Checking for existing price book...</p>
+                        </div>
+                    </div>
+                </template>
+                
+                <template if:false={isLoadingExistingPriceBook}>
+                    
+                    <template if:false={hasExistingPriceBook}>
+                        <template if:true={selectedRateCardId}>
+                            <div class="slds-m-bottom_medium">
+                                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+                                    <span class="slds-assistive-text">Warning</span>
+                                    <span class="slds-icon_container slds-icon-utility-warning slds-m-right_x-small">
+                                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                                    </span>
+                                    <div>
+                                        <h3 class="slds-text-heading_small">No Existing Price Book</h3>
+                                        <p class="slds-text-body_small">No price book found for this rate card. You can create a new one using the "Create Price Book" button below.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                </template>
+            </template>
+            
+            <!-- Loading State for Rate Cards -->
+            <template if:true={isLoadingRateCards}>
+                <div class="slds-is-relative">
+                    <lightning-spinner alternative-text="Loading rate cards..." size="small"></lightning-spinner>
+                    <p class="slds-text-align_center slds-m-top_small">Loading rate cards...</p>
+                </div>
+            </template>
+
+            <!-- Loading State for Rates -->
+            <template if:true={isLoading}>
+                <div class="slds-is-relative">
+                    <lightning-spinner alternative-text="Loading rates..." size="small"></lightning-spinner>
+                    <p class="slds-text-align_center slds-m-top_small">Loading Metronome rates...</p>
+                </div>
+            </template>
+
+            <!-- API Configuration Required -->
+            <template if:true={showApiConfigRequired}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+                    <span class="slds-assistive-text">Warning</span>
+                    <span class="slds-icon_container slds-icon-utility-warning slds-m-right_x-small">
+                        <lightning-icon icon-name="utility:warning" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>Metronome API Key is not configured. Please click "API Configuration" to set it up.</h2>
+                </div>
+            </template>
+
+            <!-- Error State -->
+            <template if:true={error}>
+                <template if:false={showApiConfigRequired}>
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                        <span class="slds-assistive-text">Error</span>
+                        <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small">
+                            <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        </span>
+                        <h2>{error}</h2>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Success State -->
+            <template if:true={successMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_success" role="alert">
+                    <span class="slds-assistive-text">Success</span>
+                    <span class="slds-icon_container slds-icon-utility-success slds-m-right_x-small">
+                        <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
+                    </span>
+                    <h2>{successMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Rates Display -->
+            <template if:false={isLoading}>
+                <template if:true={rates.length}>
+                    <div class="slds-m-top_medium">
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">Metronome rates as of today</h3>
+                        <div class="slds-scrollable_x">
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Product Name">Product Name</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Product ID">Product ID</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Price">Price</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Rate Type">Rate Type</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Credit Type">Credit Type</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Billing Frequency">Billing Frequency</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Pricing Group Values">Pricing Group Values</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Effective Date">Effective Date</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Tags">Tags</div>
+                                        </th>
+                                        <th class="slds-text-title_caps" scope="col">
+                                            <div class="slds-truncate" title="Entitled">Entitled</div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={ratesWithConvertedPrices} for:item="rate">
+                                        <tr key={rate.product_id} class="slds-hint-parent">
+                                            <td data-label="Product Name">
+                                                <div class="slds-truncate" title={rate.product_name}>{rate.product_name}</div>
+                                            </td>
+                                            <td data-label="Product ID">
+                                                <div class="slds-truncate" title={rate.product_id}>{rate.product_id}</div>
+                                            </td>
+                                            <td data-label="Price">
+                                                <div class="slds-truncate slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                                    <div>
+                                                        <template if:true={rate.rate}>
+                                                            <template if:true={rate.hasPrice}>
+                                                                <strong>${rate.displayPrice}</strong>
+                                                            </template>
+                                                            <template if:false={rate.hasPrice}>
+                                                                <span class="slds-text-color_weak">N/A</span>
+                                                            </template>
+                                                        </template>
+                                                        <template if:false={rate.rate}>
+                                                            <span class="slds-text-color_weak">N/A</span>
+                                                        </template>
+                                                    </div>
+                                                    <div class="slds-m-left_x-small">
+                                                        <template if:true={hasExistingPriceBook}>
+                                                            <template if:true={rate.isInSync}>
+                                                                <lightning-icon 
+                                                                    icon-name="utility:success" 
+                                                                    size="x-small" 
+                                                                    variant="success"
+                                                                    title={rate.syncTooltip}>
+                                                                </lightning-icon>
+                                                            </template>
+                                                            <template if:false={rate.isInSync}>
+                                                                <lightning-icon 
+                                                                    icon-name="utility:warning" 
+                                                                    size="x-small" 
+                                                                    variant="warning"
+                                                                    title={rate.syncTooltip}>
+                                                                </lightning-icon>
+                                                            </template>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td data-label="Rate Type">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.rate}>
+                                                        <template if:true={rate.rate.rate_type}>
+                                                            {rate.rate.rate_type}
+                                                        </template>
+                                                        <template if:false={rate.rate.rate_type}>
+                                                            <span class="slds-text-color_weak">N/A</span>
+                                                        </template>
+                                                    </template>
+                                                    <template if:false={rate.rate}>
+                                                        <span class="slds-text-color_weak">N/A</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Credit Type">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.rate}>
+                                                        <template if:true={rate.rate.credit_type}>
+                                                            {rate.rate.credit_type.name}
+                                                        </template>
+                                                        <template if:false={rate.rate.credit_type}>
+                                                            <span class="slds-text-color_weak">N/A</span>
+                                                        </template>
+                                                    </template>
+                                                    <template if:false={rate.rate}>
+                                                        <span class="slds-text-color_weak">N/A</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Billing Frequency">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.billing_frequency}>
+                                                        {rate.billing_frequency}
+                                                    </template>
+                                                    <template if:false={rate.billing_frequency}>
+                                                        <span class="slds-text-color_weak">N/A</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Pricing Group Values">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.formattedPricingGroupValues.length}>
+                                                        <template for:each={rate.formattedPricingGroupValues} for:item="pricingValue">
+                                                            <span key={pricingValue.key} class="slds-badge slds-badge_lightest slds-m-right_x-small">
+                                                                {pricingValue.key}: {pricingValue.value}
+                                                            </span>
+                                                        </template>
+                                                    </template>
+                                                    <template if:false={rate.formattedPricingGroupValues.length}>
+                                                        <span class="slds-text-color_weak">None</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Effective Date">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.starting_at}>
+                                                        {rate.starting_at}
+                                                    </template>
+                                                    <template if:false={rate.starting_at}>
+                                                        <span class="slds-text-color_weak">N/A</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Tags">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.product_tags.length}>
+                                                        <template for:each={rate.product_tags} for:item="tag">
+                                                            <span key={tag} class="slds-badge slds-badge_lightest slds-m-right_x-small">{tag}</span>
+                                                        </template>
+                                                    </template>
+                                                    <template if:false={rate.product_tags.length}>
+                                                        <span class="slds-text-color_weak">None</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                            <td data-label="Entitled">
+                                                <div class="slds-truncate">
+                                                    <template if:true={rate.entitled}>
+                                                        <span class="slds-badge slds-badge_success">Yes</span>
+                                                    </template>
+                                                    <template if:false={rate.entitled}>
+                                                        <span class="slds-badge slds-badge_lightest">No</span>
+                                                    </template>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:false={rates.length}>
+                    <template if:false={error}>
+                        <div class="slds-text-align_center slds-m-top_medium">
+                            <p class="slds-text-body_regular">No rates available</p>
+                        </div>
+                    </template>
+                </template>
+            </template>
+
+            <!-- Action Buttons -->
+            <template if:true={selectedRateCardId}>
+                <div class="slds-m-top_medium slds-text-align_center">
+                    <!-- Buttons when there's an existing price book -->
+                    <template if:true={hasExistingPriceBook}>
+                        <lightning-button
+                            label="View Price Book"
+                            onclick={handleViewPriceBook}
+                            variant="neutral"
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+                        <lightning-button
+                            label="Sync Price Book"
+                            onclick={handleSyncPriceBook}
+                            variant="brand"
+                            class="slds-m-right_x-small"
+                            disabled={isButtonDisabled}>
+                            <template if:true={isSyncingPriceBook}>
+                                <lightning-spinner size="x-small" class="slds-m-right_x-small"></lightning-spinner>
+                            </template>
+                        </lightning-button>
+                        <lightning-button
+                            label="Delete Price Book"
+                            onclick={handleDeletePriceBook}
+                            variant="destructive"
+                            disabled={isDeletingPriceBook}>
+                            <template if:true={isDeletingPriceBook}>
+                                <lightning-spinner size="x-small" class="slds-m-right_x-small"></lightning-spinner>
+                            </template>
+                        </lightning-button>
+                    </template>
+                    
+                    <!-- Button when there's no existing price book -->
+                    <template if:false={hasExistingPriceBook}>
+                        <lightning-button
+                            label="Create Price Book"
+                            onclick={handleCreatePriceBook}
+                            variant="brand"
+                            disabled={isButtonDisabled}>
+                            <template if:true={isCreatingPriceBook}>
+                                <lightning-spinner size="x-small" class="slds-m-right_x-small"></lightning-spinner>
+                            </template>
+                        </lightning-button>
+                    </template>
+                </div>
+            </template>
+            </template> <!-- End of main content template -->
+        </div>
+    </lightning-card>
+
+    <!-- API Configuration Modal -->
+    <template if:true={showApiConfig}>
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <lightning-button-icon icon-name="utility:close" onclick={handleCloseApiConfig} alternative-text="close" variant="bare-inverse" class="slds-modal__close"></lightning-button-icon>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">API Configuration</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <c-metronome-api-config onclose={handleCloseApiConfig}></c-metronome-api-config>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

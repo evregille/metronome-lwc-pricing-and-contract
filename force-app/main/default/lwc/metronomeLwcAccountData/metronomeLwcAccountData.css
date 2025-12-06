@@ -1,0 +1,282 @@
+/* Component-specific styles */
+
+/* Card header alignment to match Notes & Attachments */
+lightning-card {
+    --slds-c-card-header-spacing-block-start: 1rem;
+    --slds-c-card-header-spacing-block-end: 1rem;
+    --slds-c-card-header-spacing-inline-start: 1rem;
+    --slds-c-card-header-spacing-inline-end: 1rem;
+}
+
+/* Button styling to match Notes & Attachments button */
+lightning-button[variant="neutral"] {
+    --slds-c-button-neutral-color-background: white;
+    --slds-c-button-neutral-color-border: #0176d3;
+    --slds-c-button-neutral-color-text: #0176d3;
+    --slds-c-button-neutral-color-background-hover: #f3f2f2;
+    --slds-c-button-neutral-color-border-hover: #014486;
+    --slds-c-button-neutral-color-text-hover: #014486;
+}
+
+.graph-container {
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 0;
+}
+
+.chart-container {
+    position: relative;
+    height: 430px;
+    width: 100%;
+    min-height: 330px;
+    padding: 10px 0 0 0;
+    overflow: visible;
+}
+
+/* Simple bar chart styles */
+.simple-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 300px;
+    padding: 0.5rem 0.5rem 0 0.5rem;
+    background: #f8f9fa;
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 0;
+}
+
+.chart-bar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    margin: 0 0.25rem;
+    position: relative;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.chart-bar {
+    background: linear-gradient(to top, #0176d3, #4bca81);
+    border-radius: 4px 4px 0 0;
+    width: 100%;
+    max-width: 60px;
+    position: relative;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 20px;
+}
+
+.chart-bar.zero-value {
+    background: linear-gradient(to top, #d0d0d0, #e0e0e0);
+    border: 2px solid #b0b0b0;
+    min-height: 20px;
+}
+
+.chart-bar:hover {
+    background: linear-gradient(to top, #014486, #2e7d32);
+    transform: scale(1.05);
+}
+
+.chart-bar.zero-value:hover {
+    background: linear-gradient(to top, #d0d0d0, #e0e0e0);
+}
+
+.chart-label {
+    position: absolute;
+    bottom: -20px;
+    font-size: 0.7rem;
+    color: #514f4d;
+    font-weight: 500;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Clickable row styles */
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.clickable-row:hover {
+    background-color: #f3f2f2;
+}
+
+/* Status badge styles */
+.slds-badge_success {
+    background-color: #4bca81;
+    color: white;
+}
+
+.slds-badge_warning {
+    background-color: #ffb75d;
+    color: white;
+}
+
+.slds-badge_inverse {
+    background-color: #706e6b;
+    color: white;
+}
+
+.slds-badge_lightest {
+    background-color: #f3f2f2;
+    color: #514f4d;
+}
+
+/* Table styling improvements */
+.slds-table th {
+    background-color: #f3f2f2;
+    font-weight: 600;
+}
+
+.slds-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Configuration section styling */
+.slds-input {
+    border-radius: 4px;
+}
+
+.slds-button-group {
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Loading and error states */
+.slds-is-relative {
+    min-height: 200px;
+}
+
+.slds-notify_alert {
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 380px;
+    }
+    
+    .slds-scrollable_x {
+        overflow-x: auto;
+    }
+}
+
+/* Custom spacing for better layout */
+.slds-m-bottom_medium {
+    margin-bottom: 1rem;
+}
+
+.slds-m-top_small {
+    margin-top: 0.5rem;
+}
+
+/* Button styling */
+lightning-button {
+    border-radius: 4px;
+}
+
+/* Card styling */
+lightning-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Input field styling */
+lightning-input {
+    --slds-c-input-radius-border: 4px;
+}
+
+/* Layout improvements */
+lightning-layout-item {
+    padding: 0.5rem;
+}
+
+/* Text styling */
+.slds-text-heading_medium {
+    color: #181818;
+    font-weight: 600;
+}
+
+.slds-text-body_small {
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+/* Table cell content */
+.slds-truncate {
+    max-width: 200px;
+}
+
+/* Status column specific styling */
+td[data-label="Status"] .slds-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Amount column styling */
+td[data-label="Amount"] strong {
+    color: #0176d3;
+    font-weight: 600;
+}
+
+/* No data message styling */
+.slds-text-align_center {
+    padding: 2rem;
+}
+
+.slds-text-color_weak {
+    color: #706e6b;
+}
+
+/* Chart container responsive behavior */
+@media (max-width: 480px) {
+    .chart-container {
+        height: 330px;
+    }
+    
+    .graph-container,
+    .table-container {
+        padding: 0.5rem;
+    }
+}
+
+/* Progress bar styling for commit balances */
+.slds-progress-bar {
+    height: 1rem;
+    background-color: #e5e5e5;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    margin: 0.5rem 0;
+}
+
+.slds-progress-bar__value {
+    height: 100%;
+    background-color: #0176d3;
+    transition: width 0.3s ease;
+    display: block;
+}
+
+/* Balance box styling */
+.slds-box {
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    background-color: #ffffff;
+}

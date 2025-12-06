@@ -1,0 +1,148 @@
+<template>
+    <lightning-card title="Metronome API Configuration" icon-name="utility:settings">
+        <div class="slds-p-around_medium">
+            <!-- Configuration Form -->
+            <template if:true={showConfigForm}>
+                <lightning-layout multiple-rows>
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-input
+                            type="text"
+                            label="API Token"
+                            value={apiToken}
+                            onchange={handleApiTokenChange}
+                            required
+                            placeholder="Enter your Metronome API token"
+                        ></lightning-input>
+                    </lightning-layout-item>
+                    
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-input
+                            type="text"
+                            label="Metronome Commit Product ID (Optional)"
+                            value={commitProductId}
+                            onchange={handleCommitProductIdChange}
+                            placeholder="Enter Metronome Product ID for commits"
+                        ></lightning-input>
+                    </lightning-layout-item>
+                    
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-button-group>
+                            <lightning-button
+                                variant="brand"
+                                label="Save Configuration"
+                                onclick={handleSaveConfig}
+                                disabled={isLoading}
+                            ></lightning-button>
+                            
+                            <lightning-button
+                                variant="destructive"
+                                label="Clear Configuration"
+                                onclick={handleClearConfig}
+                                disabled={isLoading}
+                            ></lightning-button>
+                            
+                            <lightning-button
+                                variant="neutral"
+                                label="Cancel"
+                                onclick={handleCancel}
+                                disabled={isLoading}
+                            ></lightning-button>
+                        </lightning-button-group>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </template>
+            
+            <!-- Current Configuration Display -->
+            <template if:true={showCurrentConfig}>
+                <lightning-layout multiple-rows>
+                    <lightning-layout-item size="12" padding="around-small">
+                        <div class="slds-box slds-theme_shade">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Current Configuration</h3>
+                            
+                            <div class="slds-grid slds-wrap">
+                                <div class="slds-col slds-size_1-of-1">
+                                    <dl class="slds-list_horizontal">
+                                        <dt class="slds-item_label slds-text-color_weak slds-truncate">API Token:</dt>
+                                        <dd class="slds-item_detail slds-truncate">
+                                            <template if:true={hasApiToken}>
+                                                {maskedApiToken}
+                                            </template>
+                                            <template if:false={hasApiToken}>
+                                                <span class="slds-text-color_error">Not configured</span>
+                                            </template>
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1">
+                                    <dl class="slds-list_horizontal">
+                                        <dt class="slds-item_label slds-text-color_weak slds-truncate">Commit Product ID:</dt>
+                                        <dd class="slds-item_detail slds-truncate">
+                                            <template if:true={commitProductId}>
+                                                {commitProductId}
+                                            </template>
+                                            <template if:false={commitProductId}>
+                                                <span class="slds-text-color_weak">Not configured</span>
+                                            </template>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </lightning-layout-item>
+                    
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-button-group>
+                            <lightning-button
+                                variant="neutral"
+                                label="Edit Configuration"
+                                onclick={handleEditConfig}
+                                disabled={isLoading}
+                            ></lightning-button>
+                            
+                            <lightning-button
+                                variant="destructive"
+                                label="Clear Configuration"
+                                onclick={handleClearConfig}
+                                disabled={isLoading}
+                            ></lightning-button>
+                            
+                            <lightning-button
+                                variant="neutral"
+                                label="Close"
+                                onclick={handleClose}
+                                disabled={isLoading}
+                            ></lightning-button>
+                        </lightning-button-group>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </template>
+            
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="small"></lightning-spinner>
+            </template>
+            
+            <!-- Error Message -->
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                    </span>
+                    {error}
+                </div>
+            </template>
+            
+            <!-- Success Message -->
+            <template if:true={successMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_success" role="alert">
+                    <span class="slds-assistive-text">Success</span>
+                    <span class="slds-icon_container slds-icon-utility-success slds-m-right_x-small" title="Description of icon when needed">
+                        <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
+                    </span>
+                    {successMessage}
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

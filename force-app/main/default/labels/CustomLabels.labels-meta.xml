@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sfdc.com/2006/04/metadata">
+    <labels>
+        <fullName>Metronome_API_Token</fullName>
+        <categories>Metronome</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Metronome API Token</shortDescription>
+        <value>YOUR_METRONOME_API_TOKEN_HERE</value>
+    </labels>
+</CustomLabels>
